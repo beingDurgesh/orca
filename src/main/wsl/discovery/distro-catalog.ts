@@ -1,4 +1,5 @@
 import { runProcessSync } from '@orca/process-host'
+import { logWslRunningListCaller } from './wsl-list-caller-debug'
 import { filterUserWslDistros, parseWslDistros } from './wsl-distro-list-output'
 import { wslDistroListRetryDelayMs } from './wsl-distro-retry'
 import { dropStaleWslAvailabilityFailure } from './wsl-availability'
@@ -224,10 +225,12 @@ export async function listRunningWslDistrosAsync(
       // A host known to lose redirected list output goes straight to the console.
       isWslListOutputLost()
         ? runningFromList('')
-        : runWslExe(['--list', '--running', '--quiet'], {
-            ...process.env,
-            WSL_UTF8: '1'
-          }).then(runningFromList),
+        : logWslRunningListCaller(() =>
+            runWslExe(['--list', '--running', '--quiet'], {
+              ...process.env,
+              WSL_UTF8: '1'
+            }).then(runningFromList)
+          ),
     options
   )
 }
